@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "fix/**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Syntax check
+        run: python -m py_compile portifolio.py
+      - name: Ensure no personal PDF is committed
+        run: |
+          python -c "import pathlib, sys; pdfs = list(pathlib.Path('.').rglob('*.pdf')); sys.exit(1 if pdfs else 0)"
